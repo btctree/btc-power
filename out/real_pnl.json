@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-06 19:05 UTC",
- "price": 46182.09,
+ "generated": "2026-12-06 20:05 UTC",
+ "price": 46732.23,
  "equity_usdt": 335.58,
  "baseline": {
   "ts": "2026-08-12 19:25 UTC",
@@ -202,10 +202,6 @@
   {
    "t": "2026-09-07 16:05 UTC",
    "eq": 306.38
-  },
-  {
-   "t": "2026-09-07 19:05 UTC",
-   "eq": 307.09
   },
   {
    "t": "2026-09-07 20:05 UTC",
@@ -9201,6 +9197,11 @@
    "t": "2026-12-06 19:05 UTC",
    "eq": 335.58,
    "ms": 1796583918859
+  },
+  {
+   "t": "2026-12-06 20:05 UTC",
+   "eq": 335.58,
+   "ms": 1796587517345
   }
  ],
  "margin_level": 999.0,
@@ -9221,9 +9222,9 @@
   "stop": 0.0,
   "as_of": "2026-12-05"
  },
- "bnb_px": 458.64,
+ "bnb_px": 462.47,
  "btc_net_asof": {
-  "t": 1796583922316,
+  "t": 1796587520806,
   "net": 0.0
  },
  "balance_adjustments": [
@@ -9246,7 +9247,7 @@
   "entry_price": 58951.51,
   "entry_date": "2026-11-20",
   "as_of": "2026-12-05",
-  "target_btc": 0.003125,
+  "target_btc": 0.003088,
   "gap_usd": 144.3,
   "account_matches": false
  },
@@ -9265,7 +9266,7 @@
    "eq_open": 262.18,
    "max_qty": 0.004,
    "fees_usdt": 0.55,
-   "interest_usdt": 0.2351,
+   "interest_usdt": 0.237,
    "realized_usd": 73.7,
    "first_entry_px": 77727.22,
    "avg_entry_px": 77727.22,
@@ -9281,7 +9282,7 @@
    "eq_open": 262.02,
    "max_qty": 0.004,
    "fees_usdt": 0.63,
-   "interest_usdt": 0.0038,
+   "interest_usdt": 0.0039,
    "realized_usd": 0.33,
    "first_entry_px": 78008.0,
    "avg_entry_px": 78008.0,
@@ -9297,7 +9298,7 @@
    "eq_open": 267.88,
    "max_qty": 0.00407,
    "fees_usdt": 0.65,
-   "interest_usdt": 0.0232,
+   "interest_usdt": 0.0234,
    "realized_usd": -4.2,
    "first_entry_px": 80100.4,
    "avg_entry_px": 80100.4,
@@ -9423,8 +9424,8 @@
  "net_flows_usd": 0,
  "flows_ok": true,
  "flows_valued": true,
- "flows_checked_ms": 1796583921791,
+ "flows_checked_ms": 1796587520244,
  "pnl_since_baseline_usd": 43.38,
  "twr_since_baseline": 1.14846,
- "perf_as_of": "2026-12-06 19:05 UTC"
+ "perf_as_of": "2026-12-06 20:05 UTC"
 }
