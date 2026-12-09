@@ -2,8 +2,8 @@
   "direction": "FLAT",
   "entry": null,
   "cutloss": null,
-  "last_report_date": "2026-12-08",
+  "last_report_date": "2026-12-09",
   "cutloss_latched": "LONG 2026-11-20",
-  "exposure": 0.24,
-  "last_run_ts": 1796771149.025862
+  "exposure": 0.02,
+  "last_run_ts": 1796774756.852298
 }
