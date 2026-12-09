@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-09 13:05 UTC",
- "price": 49737.55,
+ "generated": "2026-12-09 14:05 UTC",
+ "price": 49755.7,
  "equity_usdt": 335.58,
  "baseline": {
   "ts": "2026-08-12 19:25 UTC",
@@ -9299,6 +9299,11 @@
    "t": "2026-12-09 13:05 UTC",
    "eq": 335.58,
    "ms": 1796821517361
+  },
+  {
+   "t": "2026-12-09 14:05 UTC",
+   "eq": 335.58,
+   "ms": 1796825117650
   }
  ],
  "margin_level": 999.0,
@@ -9321,7 +9326,7 @@
  },
  "bnb_px": 457.69,
  "btc_net_asof": {
-  "t": 1796821520791,
+  "t": 1796825121029,
   "net": 0.0
  },
  "balance_adjustments": [
@@ -9521,8 +9526,8 @@
  "net_flows_usd": 0,
  "flows_ok": true,
  "flows_valued": true,
- "flows_checked_ms": 1796821520268,
+ "flows_checked_ms": 1796825120526,
  "pnl_since_baseline_usd": 43.38,
  "twr_since_baseline": 1.14846,
- "perf_as_of": "2026-12-09 13:05 UTC"
+ "perf_as_of": "2026-12-09 14:05 UTC"
 }
