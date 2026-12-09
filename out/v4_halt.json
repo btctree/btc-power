@@ -1,0 +1,20 @@
+{
+ "generated_utc": "2026-12-09 19:01:26",
+ "rule_sha256_ok": true,
+ "window": 30,
+ "registered_utc": "2026-12-09T17:41:27Z",
+ "armed_utc": "2026-12-09T16:51:24Z",
+ "live_trades": 0,
+ "status": "WAITING",
+ "mult": 1.0,
+ "dd_pct": 0.0,
+ "next_k": 3,
+ "next_lines": {
+  "review_mult": 0.8564,
+  "pause_mult": 0.7765
+ },
+ "dd_review_pct": -43.23,
+ "dd_pause_pct": -53.61,
+ "trades": [],
+ "undelivered": 0
+}
