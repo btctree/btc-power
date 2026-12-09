@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-09 07:05 UTC",
- "price": 47701.8,
+ "generated": "2026-12-09 08:05 UTC",
+ "price": 48211.8,
  "equity_usdt": 335.58,
  "baseline": {
   "ts": "2026-08-12 19:25 UTC",
@@ -238,10 +238,6 @@
   {
    "t": "2026-09-10 03:05 UTC",
    "eq": 305.53
-  },
-  {
-   "t": "2026-09-10 07:05 UTC",
-   "eq": 304.16
   },
   {
    "t": "2026-09-10 08:05 UTC",
@@ -9297,6 +9293,11 @@
    "t": "2026-12-09 07:05 UTC",
    "eq": 335.58,
    "ms": 1796799917683
+  },
+  {
+   "t": "2026-12-09 08:05 UTC",
+   "eq": 335.58,
+   "ms": 1796803516938
   }
  ],
  "margin_level": 999.0,
@@ -9317,9 +9318,9 @@
   "stop": 0.0,
   "as_of": "2026-12-07"
  },
- "bnb_px": 446.46,
+ "bnb_px": 449.3,
  "btc_net_asof": {
-  "t": 1796799921090,
+  "t": 1796803520335,
   "net": 0.0
  },
  "balance_adjustments": [
@@ -9342,7 +9343,7 @@
   "entry_price": 58951.51,
   "entry_date": "2026-11-20",
   "as_of": "2026-12-08",
-  "target_btc": 0.000141,
+  "target_btc": 0.000139,
   "gap_usd": 6.71,
   "account_matches": true
  },
@@ -9361,7 +9362,7 @@
    "eq_open": 262.18,
    "max_qty": 0.004,
    "fees_usdt": 0.55,
-   "interest_usdt": 0.2288,
+   "interest_usdt": 0.2303,
    "realized_usd": 73.7,
    "first_entry_px": 77727.22,
    "avg_entry_px": 77727.22,
@@ -9377,7 +9378,7 @@
    "eq_open": 262.02,
    "max_qty": 0.004,
    "fees_usdt": 0.63,
-   "interest_usdt": 0.0037,
+   "interest_usdt": 0.0038,
    "realized_usd": 0.33,
    "first_entry_px": 78008.0,
    "avg_entry_px": 78008.0,
@@ -9393,7 +9394,7 @@
    "eq_open": 267.88,
    "max_qty": 0.00407,
    "fees_usdt": 0.65,
-   "interest_usdt": 0.0226,
+   "interest_usdt": 0.0227,
    "realized_usd": -4.2,
    "first_entry_px": 80100.4,
    "avg_entry_px": 80100.4,
@@ -9519,8 +9520,8 @@
  "net_flows_usd": 0,
  "flows_ok": true,
  "flows_valued": true,
- "flows_checked_ms": 1796799920590,
+ "flows_checked_ms": 1796803519815,
  "pnl_since_baseline_usd": 43.38,
  "twr_since_baseline": 1.14846,
- "perf_as_of": "2026-12-09 07:05 UTC"
+ "perf_as_of": "2026-12-09 08:05 UTC"
 }
