@@ -18,12 +18,23 @@ HERE = os.path.dirname(__file__)
 DATA = os.path.join(HERE, "..", "data")
 
 
+PRE2017_V4 = os.path.join(DATA, "bitfinex_daily_2013_2017.csv")
+
+
 def build_combined():
-    cg = pd.read_csv(os.path.join(DATA, "excel_indicators.csv"))[["Date", "Close", "Volumn"]]
-    cg = cg.rename(columns={"Date": "date", "Close": "close", "Volumn": "volume"})
-    cg["date"] = pd.to_datetime(cg["date"]).dt.strftime("%Y-%m-%d")
-    cg = cg[cg["date"] < "2017-08-17"].copy()
-    cg["open"] = cg["close"]; cg["high"] = cg["close"]; cg["low"] = cg["close"]
+    """Pre-2017-08-17 prices. Owner 2026-12-09: every model is compared on V4's data, so this is V4's
+    Bitfinex hourly history resampled to UTC daily OHLCV (real intraday high/low, from 2013-04-01).
+    The old CoinGecko closes (excel_indicators.csv, high=low=close) are used only if that file is missing."""
+    if os.path.exists(PRE2017_V4):
+        cg = pd.read_csv(PRE2017_V4)
+        cg = cg[cg["date"] < "2017-08-17"].copy()
+    else:
+        print("[data] WARNING: data/bitfinex_daily_2013_2017.csv missing -> pre-2017 falls back to CoinGecko closes")
+        cg = pd.read_csv(os.path.join(DATA, "excel_indicators.csv"))[["Date", "Close", "Volumn"]]
+        cg = cg.rename(columns={"Date": "date", "Close": "close", "Volumn": "volume"})
+        cg["date"] = pd.to_datetime(cg["date"]).dt.strftime("%Y-%m-%d")
+        cg = cg[cg["date"] < "2017-08-17"].copy()
+        cg["open"] = cg["close"]; cg["high"] = cg["close"]; cg["low"] = cg["close"]
     cg["volume"] = cg["volume"].fillna(0.0)
     bn = pd.read_csv(os.path.join(DATA, "btc_daily.csv"))      # Binance, real OHLC
     comb = pd.concat([cg[["date", "open", "high", "low", "close", "volume"]], bn], ignore_index=True)
