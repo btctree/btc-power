@@ -44,8 +44,9 @@ jobs:
       - name: Telegram watch (entry / exit / stop / daily report)
         working-directory: src
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Max B Telegram SILENCED at the V4 10B cut-over (owner-approved 2026-12-08): V4 10B now owns
+          # @Btctree_bot. The step still runs and keeps state.json current; tg() just logs "NO CREDS".
+          # To restore: put back TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID from secrets.
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
         run: python telegram_signal.py --mode watch
       - name: Persist position state
