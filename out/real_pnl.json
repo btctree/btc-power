@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11 16:05 UTC",
- "price": 46611.76,
+ "generated": "2026-12-11 17:05 UTC",
+ "price": 46842.08,
  "equity_usdt": 335.58,
  "baseline": {
   "ts": "2026-08-12 19:25 UTC",
@@ -258,10 +258,6 @@
   {
    "t": "2026-09-12 15:05 UTC",
    "eq": 301.45
-  },
-  {
-   "t": "2026-09-12 16:05 UTC",
-   "eq": 301.17
   },
   {
    "t": "2026-09-12 17:05 UTC",
@@ -9374,6 +9370,11 @@
    "t": "2026-12-11 16:05 UTC",
    "eq": 335.58,
    "ms": 1797005116162
+  },
+  {
+   "t": "2026-12-11 17:05 UTC",
+   "eq": 335.58,
+   "ms": 1797008716556
   }
  ],
  "margin_level": 999.0,
@@ -9394,9 +9395,9 @@
   "stop": 0.0,
   "as_of": "2026-12-10"
  },
- "bnb_px": 440.51,
+ "bnb_px": 443.35,
  "btc_net_asof": {
-  "t": 1797005119607,
+  "t": 1797008720190,
   "net": 0.0
  },
  "balance_adjustments": [
@@ -9419,7 +9420,7 @@
   "entry_price": 58951.51,
   "entry_date": "2026-11-20",
   "as_of": "2026-12-10",
-  "target_btc": 0.000144,
+  "target_btc": 0.000143,
   "gap_usd": 6.71,
   "account_matches": true
  },
@@ -9438,7 +9439,7 @@
    "eq_open": 262.18,
    "max_qty": 0.004,
    "fees_usdt": 0.55,
-   "interest_usdt": 0.2258,
+   "interest_usdt": 0.2272,
    "realized_usd": 73.7,
    "first_entry_px": 77727.22,
    "avg_entry_px": 77727.22,
@@ -9470,7 +9471,7 @@
    "eq_open": 267.88,
    "max_qty": 0.00407,
    "fees_usdt": 0.65,
-   "interest_usdt": 0.0223,
+   "interest_usdt": 0.0224,
    "realized_usd": -4.2,
    "first_entry_px": 80100.4,
    "avg_entry_px": 80100.4,
@@ -9596,8 +9597,8 @@
  "net_flows_usd": 0,
  "flows_ok": true,
  "flows_valued": true,
- "flows_checked_ms": 1797005119105,
+ "flows_checked_ms": 1797008719668,
  "pnl_since_baseline_usd": 43.38,
  "twr_since_baseline": 1.14846,
- "perf_as_of": "2026-12-11 16:05 UTC"
+ "perf_as_of": "2026-12-11 17:05 UTC"
 }
