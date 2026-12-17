@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-17 00:01:30",
+ "generated_utc": "2026-12-17 01:01:29",
  "rule_sha256_ok": true,
  "window": 30,
  "registered_utc": "2026-12-09T17:41:27Z",
  "armed_utc": "2026-12-09T16:51:24Z",
- "live_trades": 0,
- "status": "WAITING",
- "mult": 1.0,
+ "live_trades": 1,
+ "status": "OK",
+ "mult": 1.0091,
  "dd_pct": 0.0,
  "next_k": 3,
  "next_lines": {
@@ -15,6 +15,19 @@
  },
  "dd_review_pct": -43.23,
  "dd_pause_pct": -53.61,
- "trades": [],
+ "trades": [
+  {
+   "entry_ts": "2026-12-15 08:00",
+   "exit_bar": "2026-12-17 00:00",
+   "direction": -1,
+   "regime": "BEAR_CASCADE",
+   "reason": "profit_lock_stop",
+   "ret_pct": 0.009146098951743342,
+   "entry_price": 44089.89597,
+   "exit_price": 44082.35831999999,
+   "k": 1,
+   "status": "OK"
+  }
+ ],
  "undelivered": 0
 }
