@@ -1,13 +1,13 @@
 {
- "generated_utc": "2026-12-17 12:01:32",
+ "generated_utc": "2026-12-17 13:01:30",
  "rule_sha256_ok": true,
  "window": 30,
  "registered_utc": "2026-12-09T17:41:27Z",
  "armed_utc": "2026-12-09T16:51:24Z",
- "live_trades": 1,
+ "live_trades": 2,
  "status": "OK",
- "mult": 1.0091,
- "dd_pct": 0.0,
+ "mult": 0.9686,
+ "dd_pct": -4.02,
  "next_k": 3,
  "next_lines": {
   "review_mult": 0.8564,
@@ -26,6 +26,18 @@
    "entry_price": 44089.89597,
    "exit_price": 44082.35831999999,
    "k": 1,
+   "status": "OK"
+  },
+  {
+   "entry_ts": "2026-12-17 00:00",
+   "exit_bar": "2026-12-17 12:00",
+   "direction": -1,
+   "regime": "BEAR_CASCADE",
+   "reason": "regime_exit",
+   "ret_pct": -0.040154826645847574,
+   "entry_price": 43994.28168,
+   "exit_price": 45808.89312999999,
+   "k": 2,
    "status": "OK"
   }
  ],
