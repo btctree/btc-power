@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-17 21:05 UTC",
- "price": 46188.59,
- "equity_usdt": 326.68,
+ "generated": "2026-12-17 22:05 UTC",
+ "price": 45914.42,
+ "equity_usdt": 326.67,
  "baseline": {
   "ts": "2026-08-12 19:25 UTC",
   "equity": 292.2
@@ -326,14 +326,6 @@
   {
    "t": "2026-09-18 00:05 UTC",
    "eq": 293.04
-  },
-  {
-   "t": "2026-09-18 20:05 UTC",
-   "eq": 307.66
-  },
-  {
-   "t": "2026-09-18 21:05 UTC",
-   "eq": 307.41
   },
   {
    "t": "2026-09-18 22:05 UTC",
@@ -9595,6 +9587,11 @@
    "t": "2026-12-17 21:05 UTC",
    "eq": 326.68,
    "ms": 1797541516760
+  },
+  {
+   "t": "2026-12-17 22:05 UTC",
+   "eq": 326.67,
+   "ms": 1797545116909
   }
  ],
  "margin_level": 999.0,
@@ -9615,7 +9612,7 @@
   "stop": 0.0,
   "as_of": "2026-12-16"
  },
- "bnb_px": 447.6,
+ "bnb_px": 445.5,
  "btc_net_asof": {
   "t": 1797512485000,
   "id": 7044469482,
@@ -9653,7 +9650,7 @@
   "entry_price": 58951.51,
   "entry_date": "2026-11-20",
   "as_of": "2026-12-16",
-  "target_btc": 0.001556,
+  "target_btc": 0.001565,
   "gap_usd": 71.87,
   "account_matches": false
  },
@@ -9672,7 +9669,7 @@
    "eq_open": 335.58,
    "max_qty": 0.007244,
    "fees_usdt": 0.97,
-   "interest_usdt": 0.024,
+   "interest_usdt": 0.0239,
    "realized_usd": -8.86,
    "first_entry_px": 44133.32,
    "avg_entry_px": 44132.41,
@@ -9688,7 +9685,7 @@
    "eq_open": 262.18,
    "max_qty": 0.004,
    "fees_usdt": 0.55,
-   "interest_usdt": 0.2294,
+   "interest_usdt": 0.2283,
    "realized_usd": 73.7,
    "first_entry_px": 77727.22,
    "avg_entry_px": 77727.22,
@@ -9720,7 +9717,7 @@
    "eq_open": 267.88,
    "max_qty": 0.00407,
    "fees_usdt": 0.65,
-   "interest_usdt": 0.0226,
+   "interest_usdt": 0.0225,
    "realized_usd": -4.2,
    "first_entry_px": 80100.4,
    "avg_entry_px": 80100.4,
@@ -9846,8 +9843,8 @@
  "net_flows_usd": 0,
  "flows_ok": true,
  "flows_valued": true,
- "flows_checked_ms": 1797541519908,
- "pnl_since_baseline_usd": 34.48,
- "twr_since_baseline": 1.118001,
- "perf_as_of": "2026-12-17 21:05 UTC"
+ "flows_checked_ms": 1797545120088,
+ "pnl_since_baseline_usd": 34.47,
+ "twr_since_baseline": 1.117967,
+ "perf_as_of": "2026-12-17 22:05 UTC"
 }
