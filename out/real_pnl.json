@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-18 03:05 UTC",
- "price": 44636.83,
+ "generated": "2026-12-18 04:05 UTC",
+ "price": 44791.41,
  "equity_usdt": 326.66,
  "baseline": {
   "ts": "2026-08-12 19:25 UTC",
@@ -337,10 +337,6 @@
   },
   {
    "t": "2026-09-19 00:57 UTC",
-   "eq": 306.87
-  },
-  {
-   "t": "2026-09-19 03:05 UTC",
    "eq": 306.87
   },
   {
@@ -9609,6 +9605,11 @@
    "t": "2026-12-18 03:05 UTC",
    "eq": 326.66,
    "ms": 1797563116248
+  },
+  {
+   "t": "2026-12-18 04:05 UTC",
+   "eq": 326.66,
+   "ms": 1797566715968
   }
  ],
  "margin_level": 999.0,
@@ -9617,7 +9618,7 @@
  "borrowed": {
   "btc": 0.0,
   "usdt": 0.0,
-  "bnb": 1.036e-05,
+  "bnb": 0.0,
   "total_usdt_value": 0.0
  },
  "trading_frozen": true,
@@ -9629,7 +9630,7 @@
   "stop": 0.0,
   "as_of": "2026-12-16"
  },
- "bnb_px": 433.3,
+ "bnb_px": 434.1,
  "btc_net_asof": {
   "t": 1797512485000,
   "id": 7044469482,
@@ -9667,7 +9668,7 @@
   "entry_price": 58951.51,
   "entry_date": "2026-11-20",
   "as_of": "2026-12-17",
-  "target_btc": 0.00161,
+  "target_btc": 0.001604,
   "gap_usd": 71.87,
   "account_matches": false
  },
@@ -9686,7 +9687,7 @@
    "eq_open": 335.58,
    "max_qty": 0.007244,
    "fees_usdt": 0.97,
-   "interest_usdt": 0.0232,
+   "interest_usdt": 0.0233,
    "realized_usd": -8.86,
    "first_entry_px": 44133.32,
    "avg_entry_px": 44132.41,
@@ -9702,7 +9703,7 @@
    "eq_open": 262.18,
    "max_qty": 0.004,
    "fees_usdt": 0.55,
-   "interest_usdt": 0.2221,
+   "interest_usdt": 0.2225,
    "realized_usd": 73.7,
    "first_entry_px": 77727.22,
    "avg_entry_px": 77727.22,
@@ -9734,7 +9735,7 @@
    "eq_open": 267.88,
    "max_qty": 0.00407,
    "fees_usdt": 0.65,
-   "interest_usdt": 0.0219,
+   "interest_usdt": 0.022,
    "realized_usd": -4.2,
    "first_entry_px": 80100.4,
    "avg_entry_px": 80100.4,
@@ -9860,8 +9861,8 @@
  "net_flows_usd": 0,
  "flows_ok": true,
  "flows_valued": true,
- "flows_checked_ms": 1797563119376,
+ "flows_checked_ms": 1797566719129,
  "pnl_since_baseline_usd": 34.46,
  "twr_since_baseline": 1.117933,
- "perf_as_of": "2026-12-18 03:05 UTC"
+ "perf_as_of": "2026-12-18 04:05 UTC"
 }
