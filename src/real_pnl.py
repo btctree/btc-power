@@ -22,12 +22,22 @@ HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, "..", "out", "real_pnl.json")
 BASE = "https://api.binance.com"
 DUST = 1.5e-4        # |net| below this (~$10) counts as flat between round trips — well under any
+DUST_USD = 10.0      # B4 (2026-12-30): price-aware floor (~$10/px) prevents a $5.25 dust buy opening a phantom LONG if BTC < $35k
+def _dust(ref_px):
+    return max(DUST, DUST_USD / ref_px) if (ref_px and ref_px > 0) else DUST
                      # real position (min ~0.003 BTC) but above repay/fee residuals (~0.00005)
 DAYS = 60            # fill window the walk REBUILDS each run; older closed trips live in the ledger
 HOURLY_DAYS = 90     # equity_history keeps every hourly point this far back; older days are thinned
 # the record's inception (owner flattened the account and asked for a real track record "from
 # now"); used only if the output file is MISSING, so a rebuilt VM re-seeds the same record
 INCEPTION = {"ts": "2026-08-12 19:25 UTC", "equity": 292.2}
+# Closed trips OPENED from 2026-12-15 00:00 UTC on (first V4 10B trade 08:01) are booked from their own fills (2026-12-17, owner
+# "go ahead"): cash + (fill qty - BTC-paid commission qty) x close price - fees not paid in BTC — the
+# same fill-only rule as the open-trade P&L. The older formula counted a BTC-paid fee twice whenever
+# that fee's drift adjustment landed inside the trip (V4's TP1 partial 2026-12-16: -$0.16). Trips
+# opened before this moment keep the formula their published ledger rows were computed with.
+FILL_ONLY_CLOSE_FROM_MS = 1_797_292_800_000    # 2026-12-15 00:00 UTC
+RACE_PAUSE_S = 5.0     # wait before re-reading when the BTC balance moved during this run's reads
 
 
 def _ts_ms(s):
@@ -257,7 +267,29 @@ def fee_usdt(t, bnb_px):
     return 0.0
 
 
+class _BalanceMoved(Exception):
+    pass
+
+
 def main():
+    """Read-race guard (2026-12-17, owner "go ahead"; review 2026-12-16): one run reads the
+    balance, then the fills. A fill landing between the two reads used to be booked as a fake
+    balance adjustment — at a trip boundary a PERMANENT phantom trip (harness: +$272.91). A run
+    whose BTC balance moved while it read starts over (nothing is written before the end)."""
+    for k in range(3):
+        try:
+            return _main_once()
+        except _BalanceMoved as ex:
+            if k == 2:
+                print(f"[real_pnl] {ex} (3/3)")
+                break
+            print(f"[real_pnl] {ex} — re-reading in {RACE_PAUSE_S:.0f} s ({k + 1}/3)")
+            time.sleep(RACE_PAUSE_S)
+    raise RuntimeError("BTC balance kept moving during the reads — nothing written this run "
+                       "(the next run retries)")
+
+
+def _main_once():
     load_env()
     key = os.environ.get("BINANCE_RO_KEY") or os.environ.get("BINANCE_API_KEY", "")
     sec = os.environ.get("BINANCE_RO_SECRET") or os.environ.get("BINANCE_API_SECRET", "")
@@ -336,6 +368,12 @@ def main():
             break
         _from = max(int(t["id"]) for t in _batch)
     fills.sort(key=lambda t: t["time"])
+    # same reading? (see main): a BTC move between the balance read and now means some fill is in
+    # one of the two reads but not the other — start over rather than book a fake adjustment
+    _chk = {x["asset"]: x for x in _signed(key, sec, "/sapi/v1/margin/account", {})["userAssets"]}
+    _btc_chk = float(_chk.get("BTC", {}).get("netAsset", 0))
+    if abs(_btc_chk - btc_net) > 1e-10:
+        raise _BalanceMoved(f"BTC balance moved during the reads ({btc_net:.8f} -> {_btc_chk:.8f})")
 
     # Walk ORDERS, not raw fills (2026-10-28 fix, M1 session, owner-approved): the 10-26 short's
     # entry order filled in 19 parts and the FIRST partial (0.00008) kept |net| under DUST, so the
@@ -346,11 +384,15 @@ def main():
         k = (t["orderId"], t["isBuyer"])
         e = byid.get(k)
         if e is None:
-            e = byid[k] = dict(time=t["time"], q=0.0, cost=0.0, fee=0.0)
+            e = byid[k] = dict(time=t["time"], q=0.0, cost=0.0, fee=0.0, btcfee=0.0, btcq=0.0)
             events.append(e)
         sgn = 1 if t["isBuyer"] else -1
         e["q"] += sgn * float(t["qty"]); e["cost"] += float(t["qty"]) * float(t["price"])
-        e["fee"] += fee_usdt(t, bnb_px)
+        _f = fee_usdt(t, bnb_px)
+        e["fee"] += _f
+        if t.get("commissionAsset") == "BTC":    # paid out of the BTC this fill delivered
+            e["btcfee"] += _f
+            e["btcq"] += float(t["commission"])
 
     # --- non-fill BTC balance changes (sync audit 2026-10-30, walk-anchor fix): dust converts
     # (BTC->BNB), Close-All settles and transfers move BTC without any BTCUSDT fill; unseen,
@@ -362,48 +404,79 @@ def main():
     _pa = prev.get("btc_net_asof") or {}
     if _pa.get("t"):
         _pa_t = int(_pa["t"])
+        _pa_id = _pa.get("id")
+        # fills the previous reading did NOT include: by trade id when it recorded one (2026-12-17;
+        # exact), else by time (readings written before 2026-12-17)
+        _new = ((lambda t: int(t["id"]) > int(_pa_id)) if _pa_id is not None
+                else (lambda t: int(t["time"]) > _pa_t))
         _fills_since = sum((1 if t["isBuyer"] else -1) * float(t["qty"])
-                           for t in fills if int(t["time"]) > _pa_t)
+                           for t in fills if _new(t))
         _drift = btc_net - (float(_pa.get("net") or 0) + _fills_since)
         if abs(_drift) > 2e-7:    # above float noise; BTC-paid fees also land here (real)
             # stamp AFTER the interval's last fill (2026-11-04 fix): an app-close settle
             # follows its closing fill — stamping at interval START landed the adjustment
             # inside/before the trip and cost the 11-01 trip its $2.33 residual credit
-            _ft = [int(t["time"]) for t in fills if int(t["time"]) > _pa_t]
+            _ft = [int(t["time"]) for t in fills if _new(t)]
             adjs.append({"t": (max(_ft) + 1) if _ft else int(time.time() * 1000) - 1,
                          "q": round(_drift, 8)})
     for a in adjs:
         events.append(dict(time=int(a["t"]), q=float(a["q"]), cost=0.0, fee=0.0, adj=True))
     events.sort(key=lambda e: e["time"])
 
+    def _realized(c, net_now, p):
+        """A closing trip's realized P&L (after fees, before interest). See FILL_ONLY_CLOSE_FROM_MS."""
+        if c["opened"] >= FILL_ONLY_CLOSE_FROM_MS:
+            return c["cash"] + (c["qf"] - c["btcq"]) * p - (c["fees"] - c["btc_fees"])
+        return c["cash"] + (net_now - c["net0"]) * p - c["fees"]
+
     # anchor: walk MUST end at the live net position
     net = btc_net - sum(e["q"] for e in events)
     trips, cur = [], None
     chain_start = None       # when the current open chain (incl. one-order flips) left flat
+    # An ADJUSTMENT (non-fill balance change) never closes a trip at price 0 (2026-12-17): a trip it
+    # leaves flat is held here; if a later adjustment restores the same side before any fill, the
+    # balance and the fill history were only out of step (same trip); if a fill comes first (or an
+    # adjustment moves it to the other side), the trip really ended at that moment and is booked at
+    # its last fill price.
+    flat_adj = None
     for e in events:
         q = e["q"]; p = e["cost"] / abs(e["q"]) if e["q"] else 0.0; f = e["fee"]
+        adj = bool(e.get("adj"))
+        if flat_adj is not None:
+            _d_e = _dust(p if p > 0 else px)
+            _back = adj and abs(net + q) > _d_e and ((net + q > 0) == (cur["side"] == "LONG"))
+            if not _back and not (adj and abs(net + q) <= _d_e):
+                cur.update(closed=flat_adj, realized=_realized(cur, net, cur["last_px"]))
+                trips.append(cur); cur = None; chain_start = None; flat_adj = None
         # A flip can happen in ONE order (binance_trader places a single signed delta), so the net
         # can cross zero without ever resting near flat. Close the old trip and open the new one at
         # the crossing, otherwise the walk keeps the stale side and a meaningless average entry.
-        crossed = cur is not None and net != 0 and (net > 0) != (net + q > 0) and abs(net + q) > DUST
+        _d_ev = _dust(p if p > 0 else px)
+        crossed = (cur is not None and flat_adj is None and net != 0 and (net > 0) != (net + q > 0)
+                   and abs(net + q) > _d_ev)
         if crossed:
-            cur.update(closed=e["time"],
-                       realized=cur["cash"] + (net - cur["net0"]) * p - cur["fees"])
+            cur.update(closed=e["time"], realized=_realized(cur, net, cur["last_px"] if adj else p))
             trips.append(cur)
             cur = None
-            q_new = net + q          # the part of this order that opens the opposite position
-            net = 0.0
-            q = q_new
-        if cur is None and abs(net) <= DUST and abs(net + q) > DUST and not e.get("adj"):
+            if adj:
+                chain_start = None   # an adjustment never opens a trip: it only moves the net
+            else:
+                q_new = net + q      # the part of this order that opens the opposite position
+                net = 0.0
+                q = q_new
+        if cur is None and abs(net) <= _d_ev and abs(net + q) > _d_ev and not adj:
             if not crossed:
                 chain_start = e["time"]
             cur = dict(opened=e["time"], side="LONG" if q > 0 else "SHORT", net0=net,
-                       cash=0.0, fees=0.0, max_qty=0.0, open_qty=0.0, open_cost=0.0,
+                       cash=0.0, fees=0.0, btc_fees=0.0, qf=0.0, btcq=0.0,
+                       max_qty=0.0, open_qty=0.0, open_cost=0.0,
                        entry_px=p, close_qty=0.0, close_cost=0.0, last_px=p)
         net += q
         if cur is not None:
             cur["cash"] -= q * p          # buys spend cash, sells receive
             cur["fees"] += f
+            if not e.get("adj"):           # fill-only totals for the open-trade P&L (2026-12-16)
+                cur["qf"] += q; cur["btc_fees"] += e.get("btcfee", 0.0); cur["btcq"] += e.get("btcq", 0.0)
             cur["max_qty"] = max(cur["max_qty"], abs(net))
             same_side = (q > 0) == (cur["side"] == "LONG")
             if not e.get("adj"):
@@ -412,13 +485,21 @@ def main():
                     cur["open_qty"] += abs(q); cur["open_cost"] += abs(q) * p
                 else:                      # reducing/closing: track weighted exit
                     cur["close_qty"] += abs(q); cur["close_cost"] += abs(q) * p
-            if abs(net) <= DUST:           # round trip closed
+            if abs(net) <= _d_ev:          # round trip closed
                 # realized marks only the CHANGE in residual dust across the trip at the close
                 # price (2026-10-28 fix: the old `- net * p` had the residual's SIGN inverted and
                 # charged pre-existing dust to the trip — reconciles with the account's equity).
-                cur.update(closed=e["time"],
-                           realized=cur["cash"] + (net - cur["net0"]) * p - cur["fees"])
-                trips.append(cur); cur = None; chain_start = None
+                if not adj:
+                    cur.update(closed=e["time"], realized=_realized(cur, net, p))
+                    trips.append(cur); cur = None; chain_start = None
+                elif flat_adj is None:
+                    flat_adj = e["time"]   # held, see flat_adj above
+            elif adj:
+                flat_adj = None            # the balance came back before any fill: same trip
+    # A trip still held flat by an adjustment at the end of the walk is NOT booked yet: the next fill
+    # books it (at flat_adj), or a later adjustment restores it. Booking it now could write a
+    # permanent phantom row when the balance merely lags the fill history. Meanwhile it reports flat
+    # (|net| <= DUST) and walk_start keeps its fills in view.
 
     # --- actual borrow interest (owner request via M1 session 2026-09-20): real margin cost,
     # attributed to each round trip's time window; valued in USDT (BTC/BNB rows at current price —
@@ -444,16 +525,25 @@ def main():
     # in the fill history), say so explicitly with what IS known rather than implying flat.
     open_pos = None
     recon_ok = True
-    if cur is None and abs(btc_net) > DUST:
+    if cur is None and abs(btc_net) > _dust(px):
         recon_ok = False
         open_pos = dict(side="LONG" if btc_net > 0 else "SHORT", qty=round(abs(btc_net), 6),
                         avg_entry=None, opened=None, fees_usdt=0.0, interest_usdt=None,
                         unrealized_usd=None, unrealized_pct_equity=None,
                         note=f"entry predates the {DAYS}-day fill window — size is exact, "
                              f"average entry and P&L unavailable")
-    if cur is not None and abs(net) > DUST:
+    if cur is not None and abs(net) > _dust(px):
         avg = cur["open_cost"] / cur["open_qty"] if cur["open_qty"] else 0.0
-        unreal = (px - avg) * net - cur["fees"]     # signed net: works for long and short
+        # Open-trade P&L from the trip's own FILLS (owner-approved 2026-12-16, V4 10B session): cash of
+        # every fill so far + the BTC those fills left in the account (fill qty minus BTC-paid
+        # commissions) marked at the live price - the fees NOT paid in BTC. After fees, before interest:
+        # the same meaning as a closed trip's realized_usd. The old `(px - avg) * net - fees` marked only
+        # the REMAINING size from the average entry, so cash banked by a partial reduction vanished while
+        # its fee was still subtracted (V4 BEAR_TP1_58% 2026-12-16: +$3.65 banked; published +$0.26 vs
+        # ~+$3.91 real). Fill-only on purpose (adversarial review 2026-12-16): the drift
+        # balance_adjustments are placed by tracker INTERVAL, not by trade (a previous trip's close fee,
+        # interest, converts, a fill racing the balance read) and must not move this figure.
+        unreal = cur["cash"] + (cur["qf"] - cur["btcq"]) * px - (cur["fees"] - cur["btc_fees"])
         open_pos = dict(side=cur["side"], qty=round(abs(net), 6), avg_entry=round(avg, 2),
                         avg_entry_px=round(avg, 2),
                         first_entry_px=round(cur.get("entry_px") or avg, 2),
@@ -628,6 +718,15 @@ def main():
     walk_start = (chain_start if cur is not None
                   else (prev.get("walk_start_ms") if not recon_ok else None))
 
+    # the reading's exact fill boundary (2026-12-17): the last trade id it includes — the next run
+    # counts only fills with a higher id (clock-free). t = that fill's time (fallback, no-id readers).
+    # The old stamp (end-of-run clock) let a fill landing after this run's fill read but before the
+    # stamp be skipped by both runs (a fake adjustment; review 2026-12-16 S6c).
+    if fills:
+        _last = max(fills, key=lambda t: int(t["id"]))
+        asof = dict(t=int(_last["time"]), id=int(_last["id"]), net=round(btc_net, 8))
+    else:
+        asof = dict(t=int(_pa.get("t") or snap_ms), id=_pa.get("id"), net=round(btc_net, 8))
     out = dict(
         generated=iso(int(time.time() * 1000)), price=px, equity_usdt=round(equity, 2),
         baseline=baseline, equity_history=hist,
@@ -636,7 +735,7 @@ def main():
         account_btc=round(btc_net, 6), borrowed=borrowed,
         trading_frozen=frozen, maxb_frozen=frozen, m1_frozen=m1_frozen, m1=m1,
         bnb_px=bnb_px,
-        btc_net_asof=dict(t=int(time.time() * 1000), net=round(btc_net, 8)),
+        btc_net_asof=asof,
         balance_adjustments=adjs,
         model=model,
         total_interest_usdt=total_interest, interest_watermark_ms=watermark,
