@@ -15,7 +15,7 @@ mkdir -p logs
   "$PY" src/growth_engine.py
   "$PY" src/stop_guard.py
   "$PY" src/binance_trader.py
-  "$PY" src/telegram_signal.py --mode watch
+  # "$PY" src/telegram_signal.py --mode watch   # Max B Telegram SILENCED at the V4 10B cut-over 2026-12-09 (owner-approved); V4 10B owns @Btctree_bot. Restore: uncomment.
   # Real account P&L for the dashboard + publish it to the repo (CI is geo-blocked from Binance, so
   # only this VM can produce it). Both are cosmetic: guarded so they can never fail the trading run.
   "$PY" src/real_pnl.py || true
